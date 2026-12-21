@@ -20,6 +20,7 @@
 
   const introDisplay = document.getElementById("introDisplay");
   const introSub = document.getElementById("introSub");
+  const introCakeEmblem = document.getElementById("introCakeEmblem");
   const skipIntroBtn = document.getElementById("skipIntroBtn");
 
   const startJourneyBtn = document.getElementById("startJourneyBtn");
@@ -46,6 +47,7 @@
   let currentScene = "intro";
   let currentCardIndex = 0;
   let introCancelled = false;
+  let introCelebrating = false;
   let introTimers = [];
   let letterOpenTimer = null;
   let flowerBurstActive = false;
@@ -93,7 +95,7 @@
     { text: "1", className: "is-countdown", letterDelay: 0, hold: 950 },
     { text: "Happy Birthday", className: "is-phrase", letterDelay: 75, hold: 950 },
     { text: "To My Love", className: "is-phrase", letterDelay: 85, hold: 950 },
-    { text: "Sama", className: "is-name", letterDelay: 135, hold: 1500 },
+    { text: "Smsema", className: "is-name", letterDelay: 135, hold: 1500 },
   ];
 
   function renderLetters(text, className, letterDelay) {
@@ -127,7 +129,7 @@
       { word: "to", isGold: false },
       { word: "my", isGold: false },
       { word: "love", isGold: false },
-      { word: "Sama", isGold: true },
+      { word: "Smsema", isGold: true },
     ];
     let delay = 0;
     parts.forEach((part) => {
@@ -145,15 +147,20 @@
       delay += 60;
     });
     introSub.textContent = "With all my love";
+    if (introCakeEmblem) introCakeEmblem.classList.add("is-visible");
+    triggerIntroCelebrationBurst(32);
     schedule(() => introSub.classList.add("is-visible"), 600);
   }
 
   function playIntro() {
     clearIntroTimers();
     introCancelled = false;
+    introCelebrating = false;
+    scenes.intro.classList.remove("is-celebrating");
     introSub.classList.remove("is-visible");
     introSub.textContent = "";
     introDisplay.innerHTML = "";
+    if (introCakeEmblem) introCakeEmblem.classList.remove("is-visible");
     showScene("intro");
 
     let stepIndex = 0;
@@ -167,6 +174,7 @@
           if (!introCancelled) {
             introDisplay.classList.add("is-leaving");
             introSub.classList.remove("is-visible");
+            if (introCakeEmblem) introCakeEmblem.classList.remove("is-visible");
             schedule(() => {
               if (!introCancelled) showScene("welcome");
             }, 620);
@@ -177,6 +185,15 @@
 
       const step = introSequence[stepIndex];
       renderLetters(step.text, step.className, step.letterDelay);
+
+      if (step.text === "Happy Birthday") {
+        introCelebrating = true;
+        scenes.intro.classList.add("is-celebrating");
+        if (introCakeEmblem) introCakeEmblem.classList.add("is-visible");
+        triggerIntroCelebrationBurst(24);
+      } else if (step.text === "Smsema") {
+        triggerIntroCelebrationBurst(28);
+      }
 
       const revealDuration = Math.max(0, step.text.length - 1) * step.letterDelay + 700;
       const totalBeforeLeave = revealDuration + step.hold;
@@ -340,9 +357,11 @@
     playIntro();
   });
 
-  // -------------------- AMBIENT FLOATING DUST (SCENES 1-3) --------------------
+  // -------------------- AMBIENT FLOATING DUST + INTRO PETALS/CONFETTI --------------------
   const ambientCtx = ambientCanvas.getContext("2d");
   let ambientParticles = [];
+  let introPetals = [];
+  let celebrationBursts = [];
   let ambientRaf = null;
 
   function resizeCanvases() {
@@ -355,6 +374,64 @@
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     });
+  }
+
+  const introPetalColors = [
+    ["#cf3450", "#7d0e22"],
+    ["#e68ca0", "#aa3750"],
+    ["#f2cfd6", "#c46b7f"],
+    ["#a31932", "#590817"],
+  ];
+
+  function createIntroPetal(randomY = false) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // Bias softly toward left & right margins so the center text stays crisp
+    const side = Math.random();
+    let x;
+    if (side < 0.42) x = Math.random() * w * 0.34;
+    else if (side < 0.84) x = w - Math.random() * w * 0.34;
+    else x = Math.random() * w;
+
+    return {
+      x,
+      y: randomY ? Math.random() * h : -24 - Math.random() * 60,
+      size: Math.random() * 7 + 5.5,
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: Math.random() * 0.65 + 0.32,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.022,
+      tilt: Math.random() * Math.PI,
+      tiltSpeed: (Math.random() - 0.5) * 0.022,
+      swayPhase: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.34 + 0.28,
+      palette: introPetalColors[Math.floor(Math.random() * introPetalColors.length)],
+      isBlossom: Math.random() < 0.25,
+    };
+  }
+
+  function triggerIntroCelebrationBurst(count = 26) {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const goldShades = ["#f5df9f", "#dfc088", "#e89fae", "#fff1d0", "#c94661"];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 3.8 + 1.4;
+      const kind = Math.random() < 0.48 ? "confetti" : Math.random() < 0.7 ? "sparkle" : "petal";
+      celebrationBursts.push({
+        x: cx + (Math.random() - 0.5) * 60,
+        y: cy + (Math.random() - 0.5) * 30,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.5,
+        size: kind === "petal" ? Math.random() * 6 + 5 : Math.random() * 5 + 3.5,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.14,
+        alpha: 0.92,
+        color: goldShades[Math.floor(Math.random() * goldShades.length)],
+        gravity: 0.038,
+        kind,
+      });
+    }
   }
 
   function initAmbient() {
@@ -371,6 +448,12 @@
         phase: Math.random() * Math.PI * 2,
         isGold: Math.random() > 0.3,
       });
+    }
+
+    introPetals = [];
+    const petalCount = Math.min(18, Math.max(10, Math.floor(window.innerWidth / 85)));
+    for (let i = 0; i < petalCount; i++) {
+      introPetals.push(createIntroPetal(true));
     }
   }
 
@@ -398,6 +481,68 @@
           : `rgba(235, 165, 178, ${p.alpha * 0.7 * twinkle})`;
         ambientCtx.fill();
       });
+    }
+
+    // Gentle drifting flowers & rose petals on the opening screen (after countdown 1)
+    if (currentScene === "intro" && introCelebrating) {
+      introPetals.forEach((p, idx) => {
+        p.x += p.vx + Math.sin(time * 0.0009 + p.swayPhase) * 0.45;
+        p.y += p.vy;
+        p.rot += p.rotSpeed;
+        p.tilt += p.tiltSpeed;
+        drawSinglePetal(ambientCtx, p);
+        if (p.y > h + 30) {
+          introPetals[idx] = createIntroPetal(false);
+        }
+      });
+    }
+
+    // Champagne-gold birthday bursts triggered on Happy Birthday & Sama
+    for (let i = celebrationBursts.length - 1; i >= 0; i--) {
+      const b = celebrationBursts[i];
+      b.vy += b.gravity;
+      b.vx *= 0.985;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.rot += b.rotSpeed;
+      b.alpha -= 0.0075;
+
+      if (b.alpha <= 0 || b.y > h + 40) {
+        celebrationBursts.splice(i, 1);
+        continue;
+      }
+
+      ambientCtx.save();
+      ambientCtx.translate(b.x, b.y);
+      ambientCtx.rotate(b.rot);
+      ambientCtx.globalAlpha = b.alpha;
+      ambientCtx.fillStyle = b.color;
+
+      if (b.kind === "confetti") {
+        ambientCtx.fillRect(-b.size, -b.size * 0.42, b.size * 2, b.size * 0.84);
+      } else if (b.kind === "sparkle") {
+        const s = b.size;
+        ambientCtx.beginPath();
+        ambientCtx.moveTo(0, -s);
+        ambientCtx.lineTo(s * 0.28, -s * 0.28);
+        ambientCtx.lineTo(s, 0);
+        ambientCtx.lineTo(s * 0.28, s * 0.28);
+        ambientCtx.lineTo(0, s);
+        ambientCtx.lineTo(-s * 0.28, s * 0.28);
+        ambientCtx.lineTo(-s, 0);
+        ambientCtx.lineTo(-s * 0.28, -s * 0.28);
+        ambientCtx.closePath();
+        ambientCtx.fill();
+      } else {
+        const s = b.size;
+        ambientCtx.beginPath();
+        ambientCtx.moveTo(0, s * 0.7);
+        ambientCtx.bezierCurveTo(-s, s * 0.2, -s * 0.85, -s * 0.9, 0, -s * 0.5);
+        ambientCtx.bezierCurveTo(s * 0.85, -s * 0.9, s, s * 0.2, 0, s * 0.7);
+        ambientCtx.closePath();
+        ambientCtx.fill();
+      }
+      ambientCtx.restore();
     }
 
     ambientRaf = window.requestAnimationFrame(drawAmbient);

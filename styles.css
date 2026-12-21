@@ -87,7 +87,7 @@ body.scene-active-envelope {
 }
 
 #ambientCanvas {
-  z-index: 1;
+  z-index: 12;
   opacity: 1;
   transition: opacity 1.2s var(--ease-soft);
 }
@@ -301,6 +301,175 @@ body.scene-active-envelope #flowersCanvas {
   pointer-events: none;
 }
 
+/* Top Fairy-Light Arch (appears after countdown 1) */
+.intro-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(68px, 11vw, 116px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-soft);
+}
+
+.scene-intro.is-celebrating .intro-garland {
+  opacity: 1;
+}
+
+.fairy-dot {
+  fill: #ffe8b0;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 150, 0.85));
+  animation: fairyTwinkle 3.4s ease-in-out infinite;
+}
+
+.fairy-dot.d1 { animation-delay: 0s; }
+.fairy-dot.d2 { animation-delay: 0.7s; }
+.fairy-dot.d3 { animation-delay: 1.4s; }
+.fairy-dot.d4 { animation-delay: 2.1s; }
+.fairy-dot.d5 { animation-delay: 2.8s; }
+
+@keyframes fairyTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform-origin: center;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Floating Luxury Balloons (Left & Right Flanks, appear after countdown 1) */
+.intro-balloons {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-soft);
+}
+
+.scene-intro.is-celebrating .intro-balloons {
+  opacity: 1;
+}
+
+.balloon {
+  position: absolute;
+  bottom: -180px;
+  opacity: 0.72;
+  will-change: transform;
+  animation: balloonDrift linear infinite;
+}
+
+.balloon-1 { left: 6%; animation-duration: 21s; animation-delay: -6s; }
+.balloon-2 { left: 16%; animation-duration: 26s; animation-delay: -17s; filter: blur(0.6px); opacity: 0.56; }
+.balloon-3 { left: 25%; animation-duration: 24s; animation-delay: -11s; filter: blur(1px); opacity: 0.45; }
+.balloon-4 { right: 6%; animation-duration: 22s; animation-delay: -3s; }
+.balloon-5 { right: 17%; animation-duration: 27s; animation-delay: -15s; filter: blur(1.2px); opacity: 0.48; }
+.balloon-6 { right: 26%; animation-duration: 25s; animation-delay: -9s; filter: blur(0.7px); opacity: 0.52; }
+
+@keyframes balloonDrift {
+  0% {
+    transform: translateY(0) translateX(0) rotate(-3deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  30% {
+    transform: translateY(-34vh) translateX(14px) rotate(2.5deg);
+  }
+  60% {
+    transform: translateY(-74vh) translateX(-12px) rotate(-2deg);
+  }
+  88% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translateY(-128vh) translateX(8px) rotate(2.5deg);
+    opacity: 0;
+  }
+}
+
+/* Corner Floral Garlands (bottom corners, appear after countdown 1) */
+.intro-floral {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 1.1s var(--ease-soft);
+}
+
+.scene-intro.is-celebrating .intro-floral {
+  opacity: 0.88;
+}
+
+.floral-bl {
+  bottom: -14px;
+  left: -10px;
+  transform-origin: bottom left;
+  transform: scaleY(-1);
+  animation: floralSwayBL 9.2s ease-in-out infinite;
+}
+
+.floral-br {
+  bottom: -14px;
+  right: -10px;
+  transform-origin: bottom right;
+  transform: scale(-1, -1);
+  animation: floralSwayBR 8.8s ease-in-out infinite;
+}
+
+@keyframes floralSwayBL {
+  0%, 100% { transform: scaleY(-1) rotate(0deg) scale(1); }
+  50% { transform: scaleY(-1) rotate(1.5deg) scale(1.02); }
+}
+
+@keyframes floralSwayBR {
+  0%, 100% { transform: scale(-1, -1) rotate(0deg) scale(1); }
+  50% { transform: scale(-1, -1) rotate(1.5deg) scale(1.02); }
+}
+
+/* Minimal Birthday Cake Emblem */
+.intro-cake-emblem {
+  margin-bottom: 12px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.9);
+  transition: opacity 0.9s var(--ease-soft), transform 0.9s var(--ease-luxury);
+  filter: drop-shadow(0 0 18px rgba(223, 192, 136, 0.25));
+}
+
+.intro-cake-emblem.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: flameFlicker 1.6s ease-in-out infinite alternate;
+}
+
+.candle-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flameGlow 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes flameFlicker {
+  0% { transform: scale(0.94, 0.96) rotate(-2.5deg); }
+  50% { transform: scale(1.06, 1.08) rotate(2deg); }
+  100% { transform: scale(0.96, 1.02) rotate(-1deg); }
+}
+
+@keyframes flameGlow {
+  0% { opacity: 0.6; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1.18); }
+}
+
 @keyframes auraBreath {
   0%, 100% {
     transform: scale(0.94);
@@ -314,6 +483,7 @@ body.scene-active-envelope #flowersCanvas {
 
 .intro-center {
   position: relative;
+  z-index: 4;
   text-align: center;
   min-height: 170px;
   display: flex;
@@ -1338,6 +1508,19 @@ body.scene-active-envelope #flowersCanvas {
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 600px) {
+  .intro-floral svg {
+    width: 145px;
+    height: 145px;
+  }
+
+  .balloon-2,
+  .balloon-5 {
+    display: none;
+  }
+
+  .balloon-1 { left: 2%; }
+  .balloon-4 { right: 2%; }
+
   .love-card {
     padding: 34px 24px 32px;
   }
