@@ -410,7 +410,7 @@ body.scene-active-envelope #flowersCanvas {
 .floral-bl {
   bottom: -14px;
   left: -10px;
-  transform-origin: bottom left;
+  transform-origin: center;
   transform: scaleY(-1);
   animation: floralSwayBL 9.2s ease-in-out infinite;
 }
@@ -418,7 +418,7 @@ body.scene-active-envelope #flowersCanvas {
 .floral-br {
   bottom: -14px;
   right: -10px;
-  transform-origin: bottom right;
+  transform-origin: center;
   transform: scale(-1, -1);
   animation: floralSwayBR 8.8s ease-in-out infinite;
 }
